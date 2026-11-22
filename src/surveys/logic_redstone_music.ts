@@ -38,8 +38,8 @@ export const logic_redstone_music_survey: Survey = {
 		{
 			into: 'meta',
 			id: 'compression_ratio',
-			// 口径写在题面里：同域还有复用率，两个数在 ph>1 时会分叉，不写清就不可比
-			label: '音符压缩率（1 − 音符盒/原曲音符）',
+			// 「比」指音符盒/音符：同域还有复用率，两个数会分叉，名称里只能容一个方向
+			label: '音符压缩比',
 			kind: 'text',
 		},
 		{
