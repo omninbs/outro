@@ -37,6 +37,13 @@ export const logic_redstone_music_survey: Survey = {
 		},
 		{
 			into: 'meta',
+			id: 'compression_ratio',
+			// 口径写在题面里：同域还有复用率，两个数在 ph>1 时会分叉，不写清就不可比
+			label: '音符压缩率（1 − 音符盒/原曲音符）',
+			kind: 'text',
+		},
+		{
+			into: 'meta',
 			id: 'build_requirement',
 			label: '建造要求',
 			kind: 'choice',
