@@ -31,6 +31,12 @@ export const logic_redstone_music_survey: Survey = {
 		},
 		{
 			into: 'meta',
+			id: 'architecture',
+			label: '架构/体系',
+			kind: 'text',
+		},
+		{
+			into: 'meta',
 			id: 'build_requirement',
 			label: '建造要求',
 			kind: 'choice',
