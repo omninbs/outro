@@ -64,6 +64,7 @@ function QuestionEditor({
 				<TextInput
 					value={question.label}
 					on_input={(label) => update({ label })}
+					placeholder={COPY.survey.placeholder.question}
 					action={<IconButton label={COPY.action.delete_question} on_click={on_remove} />}
 				/>
 			</Field>
@@ -97,11 +98,7 @@ function QuestionEditor({
 
 // 新建问卷先在工作区里起草，保存后才进入目录；返回列表即放弃
 export function NewSurveyEditorPage() {
-	const [survey] = useState(
-		() =>
-			load_draft(NEW_SURVEY_ID) ??
-			new_survey(COPY.survey.new_title, COPY.survey.new_description),
-	);
+	const [survey] = useState(() => load_draft(NEW_SURVEY_ID) ?? new_survey(''));
 	return <SurveyEditorPage survey={survey} is_new />;
 }
 
@@ -130,7 +127,7 @@ export function SurveyEditorPage({ survey, is_new = false }: { survey: Survey; i
 
 	return (
 		<div class="flex flex-col gap-6">
-			<PageHeader title={COPY.page.survey_editor} description={COPY.page.survey_editor_description} />
+			<PageHeader title={COPY.page.survey_editor} description={COPY.page.survey_view_description} />
 
 			<Panel title={COPY.section.view}>
 				<div class="flex flex-col gap-4">
@@ -138,12 +135,7 @@ export function SurveyEditorPage({ survey, is_new = false }: { survey: Survey; i
 						<TextInput
 							value={draft.title}
 							on_input={(title) => set_draft((prev) => ({ ...prev, title }))}
-						/>
-					</Field>
-					<Field label={COPY.field.survey_description}>
-						<TextInput
-							value={draft.description}
-							on_input={(description) => set_draft((prev) => ({ ...prev, description }))}
+							placeholder={COPY.survey.placeholder.title}
 						/>
 					</Field>
 				</div>

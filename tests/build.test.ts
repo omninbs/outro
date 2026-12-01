@@ -9,7 +9,6 @@ import type { Question, Survey } from '../src/lib/survey/types';
 const survey_of = (questions: Question[] = []): Survey => ({
 	id: 'test',
 	title: '测试',
-	description: '',
 	questions,
 });
 

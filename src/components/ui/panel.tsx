@@ -16,7 +16,7 @@ export function Panel({
 	title?: string;
 	// 给了它就是整块可点的入口：链接的名字就是标题
 	href?: string;
-	children: ComponentChildren;
+	children?: ComponentChildren;
 }) {
 	// 链接上那层 after 铺满整张卡片：点哪儿都行，链接自己还是链接
 	const head = title && (

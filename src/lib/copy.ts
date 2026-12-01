@@ -11,9 +11,10 @@ export const COPY = {
 		home: '选一种方式编辑当前内容',
 		wizard: '按步骤填写内容，最后生成结尾页',
 		surveys: '问卷视图',
-		surveys_description: '新建、编辑或删除问卷视图；标题与页脚固定，其余题目可增删',
+		surveys_description: '管理当前内容的问卷视图',
+		// 问卷视图与编辑页共用这一句：两处说的是同一件事
+		survey_view_description: '通过问卷视图按题修改当前内容',
 		survey_editor: '编辑问卷视图',
-		survey_editor_description: '标题与页脚固定；其余题目可选元数据或文本块，改动自动保存到草稿，保存后写入列表',
 	},
 
 	// 首页入口：编辑表单直接进向导，不是问卷，所以不放进问卷数据
@@ -52,7 +53,6 @@ export const COPY = {
 		block_label: '小标题（可留空）',
 		block_text: '正文',
 		survey_name: '名称',
-		survey_description: '说明',
 		question_label: '题面',
 		question_type: '题目类型',
 		question_options: '默认选项',
@@ -101,8 +101,10 @@ export const COPY = {
 	// 问卷目录：内置与自定义共用这套词
 	survey: {
 		untitled: '未命名问卷视图',
-		new_title: '新问卷视图',
-		new_description: '在当前内容上按题修改',
+		placeholder: {
+			title: '新建问卷视图',
+			question: '未命名题目',
+		},
 		option_hint: '填写选项',
 		question_count: '道题目',
 		empty: '还没有问卷视图',

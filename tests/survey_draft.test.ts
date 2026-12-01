@@ -10,7 +10,6 @@ const session = new Map<string, string>();
 const survey: Survey = {
 	id: 'survey-1',
 	title: '草稿',
-	description: '',
 	questions: [],
 };
 

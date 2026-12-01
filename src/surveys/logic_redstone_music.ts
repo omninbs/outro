@@ -4,7 +4,6 @@ import type { Survey } from '../lib/survey/types';
 export const logic_redstone_music_survey: Survey = {
 	id: 'logic-redstone-music',
 	title: '逻辑红石音乐',
-	description: '在当前内容上按题修改，适用于逻辑红石音乐类作品',
 	questions: [
 		{
 			into: 'meta',

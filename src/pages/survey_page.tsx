@@ -26,7 +26,10 @@ export function SurveyPage({
 
 	return (
 		<div class="flex flex-col gap-6">
-			<PageHeader title={survey.title || COPY.survey.untitled} description={survey.description} />
+			<PageHeader
+				title={survey.title || COPY.survey.untitled}
+				description={COPY.page.survey_view_description}
+			/>
 
 			<Panel>
 				<ChoiceInput
@@ -39,7 +42,7 @@ export function SurveyPage({
 				{survey.questions.map((question) => (
 					<ChoiceInput
 						key={question.id}
-						label={question.label}
+						label={question.label || COPY.survey.placeholder.question}
 						long={question.into === 'block'}
 						options={(question.options ?? []).map((option) => ({ value: option, label: option }))}
 						value={answers[question.id] ?? ''}

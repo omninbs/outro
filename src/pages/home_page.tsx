@@ -22,26 +22,22 @@ export function HomePage() {
 		window.location.replace(window.location.pathname + window.location.search);
 	};
 
-	const entries = [
-		{ id: first_step_name(), ...COPY.entry.edit },
-		...surveys.map((survey) => ({
-			id: survey.id,
-			title: survey.title || COPY.survey.untitled,
-			description: survey.description,
-		})),
-	];
+	const edit_id = first_step_name();
 
 	return (
 		<div class="flex flex-col gap-6">
 			<PageHeader title={COPY.brand} description={COPY.page.home} />
 
 			<div class="flex flex-col gap-6">
-				{entries.map((entry) => (
-					<Panel key={entry.id} title={entry.title} href={`#${entry.id}`}>
-						{entry.description && (
-							<p class={`narrow:px-inset ${SUB_TEXT}`}>{entry.description}</p>
-						)}
-					</Panel>
+				<Panel title={COPY.entry.edit.title} href={`#${edit_id}`}>
+					<p class={`narrow:px-inset ${SUB_TEXT}`}>{COPY.entry.edit.description}</p>
+				</Panel>
+				{surveys.map((survey) => (
+					<Panel
+						key={survey.id}
+						title={survey.title || COPY.survey.untitled}
+						href={`#${survey.id}`}
+					/>
 				))}
 			</div>
 

@@ -2,7 +2,7 @@ import { COPY } from '../lib/copy';
 import { use_router } from '../lib/router';
 import { NEW_SURVEY_ROUTE, survey_edit_route } from '../lib/survey/routes';
 import { use_surveys } from '../lib/survey/store';
-import { ActionRow, AddButton, Button, ConfirmButton, Panel, SUB_TEXT } from '../components/ui';
+import { ActionRow, AddButton, Button, ConfirmButton, Panel } from '../components/ui';
 import { PageHeader } from './page_header';
 
 // 问卷目录：内置与自定义同列，可新建、编辑、删除；删除立即写进存档
@@ -20,8 +20,6 @@ export function SurveysPage() {
 				{surveys.map((survey) => (
 					<Panel key={survey.id} title={survey.title || COPY.survey.untitled}>
 						<div class="flex flex-col gap-3 narrow:px-inset">
-							{survey.description && <p class={SUB_TEXT}>{survey.description}</p>}
-
 							<p class="text-base text-ctp-overlay0">
 								{survey.questions.length} {COPY.survey.question_count}
 							</p>

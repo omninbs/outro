@@ -26,8 +26,6 @@ export interface Survey {
 	id: string;
 	// 首页卡片上的名字
 	title: string;
-	// 首页卡片上的一句话说明
-	description: string;
 	// 可自定义的题目；标题与页脚是每份视图固定出现的题，不在这里。
 	questions: Question[];
 }

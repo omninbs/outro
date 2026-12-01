@@ -61,7 +61,6 @@ function as_survey(value: unknown): Survey | null {
 	return {
 		id,
 		title: str(value.title),
-		description: str(value.description),
 		questions,
 	};
 }
@@ -93,10 +92,9 @@ const with_questions = (survey: Survey, questions: Question[]): Survey => ({ ...
 const new_question = (): Question => ({ id: new_id('q-'), label: '', into: 'meta' });
 
 // 新问卷从零道自定义题开始：标题与页脚固定，其余由用户自己加
-export const new_survey = (title: string, description: string): Survey => ({
+export const new_survey = (title: string): Survey => ({
 	id: new_id('survey-'),
 	title,
-	description,
 	questions: [],
 });
 

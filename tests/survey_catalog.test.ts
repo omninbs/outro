@@ -22,7 +22,6 @@ const q = (id: string, into: QuestionPlacement = 'meta'): Question => ({
 const survey_of = (questions: Question[], overrides: Partial<Survey> = {}): Survey => ({
 	id: 'test',
 	title: '测试',
-	description: '',
 	questions,
 	...overrides,
 });
@@ -32,15 +31,20 @@ describe('parse_surveys', () => {
 		expect(parse_surveys(JSON.stringify(BUILT_IN_SURVEYS))).toEqual(BUILT_IN_SURVEYS);
 	});
 
+	it('drops the description kept by older archives', () => {
+		const raw = JSON.stringify([{ id: 'old', title: '旧视图', description: '旧说明', questions: [] }]);
+
+		expect(parse_surveys(raw)).toEqual([{ id: 'old', title: '旧视图', questions: [] }]);
+	});
+
 	it('drops bad surveys and bad questions, while allowing an empty custom list', () => {
 		const raw = JSON.stringify([
 			survey_of([q('keep', 'block')]),
 			survey_of([q('dup')], { id: 'test' }),
-			{ id: 'empty', title: '', description: '', questions: [] },
+			{ id: 'empty', title: '', questions: [] },
 			{
 				id: 'all-bad',
 				title: '',
-				description: '',
 				questions: [{ id: 'missing-into', label: '缺类型' }],
 			},
 			survey_of([q('same'), q('same')], { id: 'dedupe' }),
@@ -60,7 +64,6 @@ describe('parse_surveys', () => {
 			{
 				id: 'current',
 				title: '当前视图',
-				description: '',
 				questions: [
 					{ id: TITLE_QUESTION_ID, into: 'title', label: '页面标题' },
 					{ id: TITLE_QUESTION_ID, into: 'meta', label: '撞固定 id' },
@@ -90,7 +93,6 @@ describe('parse_surveys', () => {
 			{
 				id: 'upper',
 				title: '测试',
-				description: '',
 				questions: [q('a')],
 			},
 		]);
@@ -105,7 +107,7 @@ describe('parse_surveys', () => {
 
 describe('survey catalog edits', () => {
 	it('creates a survey with no custom questions, because title and footer are fixed', () => {
-		const survey = new_survey('新视图', '说明');
+		const survey = new_survey('新视图');
 
 		expect(survey.id).toMatch(/^survey-/);
 		expect(survey.title).toBe('新视图');
