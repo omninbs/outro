@@ -1,4 +1,4 @@
-import { AddButton, BARE_INPUT, BareTextArea, BOX, IconButton, RISE } from '../ui';
+import { AddButton, BARE_INPUT, BareTextArea, BOX, FIELD_FOCUS, IconButton, RISE } from '../ui';
 
 // 一块文本：本组件只认这个形状，内容层怎么定义与它无关
 interface Block {
@@ -9,7 +9,7 @@ interface Block {
 
 // 一块文本的长相：框里竖着排小标题与正文，窄屏贴边
 const BLOCK_SHELL =
-	`${BOX} flex flex-col gap-1 p-2 narrow:rounded-none narrow:border-x-0 ` +
+	`${BOX} flex flex-col gap-1 p-2 ${FIELD_FOCUS} narrow:rounded-none narrow:border-x-0 ` +
 	`narrow:px-inset ${RISE}`;
 
 // 文本块编辑器：每块一条小标题（可留空）配一段正文

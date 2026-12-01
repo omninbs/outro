@@ -1,4 +1,4 @@
-import { HOVER } from './tokens';
+import { FOCUS, HOVER } from './tokens';
 
 // 一条链接：文案 + 目标，外链多一个 external（开新标签页）
 export type LinkItem = {
@@ -15,7 +15,7 @@ export function LinkList({ items }: { items: readonly LinkItem[] }) {
 				href={item.href}
 				target={item.external ? '_blank' : undefined}
 				rel={item.external ? 'noreferrer' : undefined}
-				class={`block py-2 text-ctp-subtext0 press:text-ctp-blue press:underline decoration-[0.1em] underline-offset-[0.25em] ${HOVER}`}
+				class={`block py-2 text-ctp-subtext0 press:text-ctp-blue press:underline decoration-[0.1em] underline-offset-[0.25em] ${HOVER} ${FOCUS}`}
 			>
 				{item.text}
 			</a>

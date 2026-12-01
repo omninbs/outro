@@ -2,13 +2,18 @@ import { OutroPage } from './pages/outro_page';
 import { FilledList } from './pages/filled_list';
 import { HomePage } from './pages/home_page';
 import { PageShell } from './pages/page_shell';
+import { NewSurveyEditorPage, SurveyEditorPage } from './pages/survey_editor_page';
 import { SurveyPage } from './pages/survey_page';
+import { SurveysPage } from './pages/surveys_page';
 import { WizardShell } from './pages/wizard_shell';
 import { Button, ActionRow, RISE } from './components/ui';
 import { COPY } from './lib/copy';
+import { use_keyboard_modality } from './lib/keyboard_modality';
 import { use_router } from './lib/router';
 import { use_card } from './lib/store';
-import { build_from } from './lib/survey/build';
+import { apply_answers, read_answers } from './lib/survey/build';
+import { NEW_SURVEY_ROUTE, SURVEYS_ROUTE, survey_edit_id } from './lib/survey/routes';
+import { use_surveys } from './lib/survey/store';
 import type { Answers, Survey } from './lib/survey/types';
 import {
 	STEPS,
@@ -18,20 +23,28 @@ import {
 	type StepContext,
 	type StepEntry,
 } from './steps/_registry';
-import { SURVEYS } from './surveys/_registry';
 
 // 路由只在这里发生：hash 是哪个名字就渲染哪一页，认不出（含空）就是主页
 export function App() {
+	use_keyboard_modality();
 	const { name } = use_router();
+	const { surveys } = use_surveys();
 
-	// 逐类认地址：预览页、步骤、问卷依次认，都不命中才是主页
+	// 逐类认地址：预览页、步骤、问卷目录与编辑器、问卷本身依次认，都不命中才是主页
 	const step = STEPS.find((step) => step_route(step.id) === name);
-	const survey = SURVEYS.find((survey) => survey.id === name);
+	const editing = surveys.find((survey) => survey.id === survey_edit_id(name));
+	const survey = surveys.find((survey) => survey.id === name);
 
 	return name === 'outro' ? (
 		<OutroView />
 	) : step ? (
 		<WizardView step={step} />
+	) : name === SURVEYS_ROUTE ? (
+		<SurveysView />
+	) : name === NEW_SURVEY_ROUTE ? (
+		<NewSurveyView />
+	) : editing ? (
+		<SurveyEditorView survey={editing} />
 	) : survey ? (
 		<SurveyView survey={survey} />
 	) : (
@@ -99,12 +112,12 @@ function WizardNav({ index }: { index: number }) {
 	);
 }
 
-// 问卷页：一份问卷一页；换一份就是另一份答卷，换 key 让它重建
+// 问卷页：当前内容的一份问卷式视图；换一份就换一套题，换 key 让表单重建
 function SurveyView({ survey }: { survey: Survey }) {
 	const { navigate } = use_router();
-	const { patch } = use_card();
+	const { data, patch } = use_card();
 	const finish = (answers: Answers) => {
-		patch(build_from(survey, answers));
+		patch(apply_answers(survey, answers, data));
 		navigate(last_step_name());
 	};
 
@@ -113,6 +126,7 @@ function SurveyView({ survey }: { survey: Survey }) {
 			<SurveyPage
 				key={survey.id}
 				survey={survey}
+				initial_answers={read_answers(survey, data)}
 				on_finish={finish}
 				on_exit={() => navigate(null)}
 			/>
@@ -127,6 +141,33 @@ function OutroView() {
 	return (
 		<PageShell theme="latte" width={null} footer={false}>
 			<OutroPage data={data} on_exit={() => navigate(last_step_name())} />
+		</PageShell>
+	);
+}
+
+// 问卷目录页：问卷清单，新建、编辑、删除都在这里
+function SurveysView() {
+	return (
+		<PageShell width="standard">
+			<SurveysPage />
+		</PageShell>
+	);
+}
+
+// 新建问卷：保存前只在编辑器里起草，不进入目录
+function NewSurveyView() {
+	return (
+		<PageShell width="standard">
+			<NewSurveyEditorPage />
+		</PageShell>
+	);
+}
+
+// 问卷编辑页：改动留在草稿里，保存后写回目录
+function SurveyEditorView({ survey }: { survey: Survey }) {
+	return (
+		<PageShell width="standard">
+			<SurveyEditorPage key={survey.id} survey={survey} />
 		</PageShell>
 	);
 }

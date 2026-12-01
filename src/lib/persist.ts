@@ -106,3 +106,14 @@ export function save_card(data: CardData): void {
 		// 忽略
 	}
 }
+
+// 清空本应用的卡片存档；旧键也删掉，免得重新加载时又把旧内容迁回来
+export function clear_card(): void {
+	try {
+		for (const key of [STORAGE_KEY, LEGACY_KEY, OLD_CURRENT_KEY, OLD_LEGACY_KEY]) {
+			localStorage.removeItem(key);
+		}
+	} catch {
+		// 忽略
+	}
+}

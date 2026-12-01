@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 
-import { FADE, HOVER, CheckIcon } from '../ui';
+import { FADE, FOCUS, HOVER, CheckIcon } from '../ui';
 
 export interface StepDef {
 	id: string;
@@ -35,9 +35,10 @@ export function Stepper({
 					<li key={step.id} class="flex items-center gap-2">
 						<button
 							type="button"
+							aria-label={step.label}
 							aria-current={active ? 'step' : undefined}
 							onClick={() => on_select(index)}
-							class={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-base ${HOVER} ${tab}`}
+							class={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-base ${HOVER} ${FOCUS} ${tab}`}
 						>
 							<span class={`flex h-6 w-6 items-center justify-center rounded-full ${dot}`}>
 								<Icon />

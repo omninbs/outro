@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 
-import { HOVER } from './tokens';
+import { FOCUS, HOVER } from './tokens';
 import { CloseIcon } from './icons';
 
 type ButtonVariant = 'primary' | 'ghost' | 'danger' | 'danger_solid';
@@ -36,7 +36,7 @@ export function Button({
 			onClick={on_click}
 			onBlur={on_blur}
 			disabled={disabled}
-			class={`rounded-md text-base font-medium ${HOVER} ${VARIANTS[variant]} ${cls ?? ''} disabled:cursor-not-allowed disabled:opacity-50`}
+			class={`rounded-md text-base font-medium ${HOVER} ${FOCUS} ${VARIANTS[variant]} ${cls ?? ''} disabled:cursor-not-allowed disabled:opacity-50`}
 		>
 			{children}
 		</button>
@@ -94,7 +94,7 @@ export function IconButton({ label, on_click }: { label: string; on_click: () =>
 			aria-label={label}
 			title={label}
 			onClick={on_click}
-			class={`flex h-8 w-8 shrink-0 items-center justify-center rounded text-ctp-overlay0 press:text-ctp-red ${HOVER}`}
+			class={`flex h-8 w-8 shrink-0 items-center justify-center rounded text-ctp-overlay0 press:text-ctp-red ${HOVER} ${FOCUS}`}
 		>
 			<CloseIcon />
 		</button>

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 
-import { RISE } from './tokens';
+import { FIELD_FOCUS, RISE } from './tokens';
 
 // 裸控件的外观：洗掉框的外表只留文字，横向留白只该有一层，所以要常量不是组件
 export const BARE_INPUT =
@@ -14,7 +14,7 @@ export const BOX = 'rounded-md border border-ctp-surface0 bg-ctp-crust';
 export function BareRow({ children, action }: { children: ComponentChildren; action?: ComponentChildren }) {
 	return (
 		<div
-			class={`${BOX} flex items-center gap-2 p-1.5 focus-within:border-ctp-mauve narrow:rounded-none narrow:border-x-0 narrow:px-inset ${RISE}`}
+			class={`${BOX} flex items-center gap-2 p-1.5 ${FIELD_FOCUS} narrow:rounded-none narrow:border-x-0 narrow:px-inset ${RISE}`}
 		>
 			{children}
 			{action}

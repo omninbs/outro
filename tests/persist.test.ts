@@ -1,6 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { parse_card } from '../src/lib/persist';
+import { clear_card, parse_card } from '../src/lib/persist';
+
+const store = new Map<string, string>();
+
+beforeEach(() => {
+	store.clear();
+	vi.stubGlobal('localStorage', {
+		getItem: (key: string) => store.get(key) ?? null,
+		setItem: (key: string, value: string) => store.set(key, value),
+		removeItem: (key: string) => store.delete(key),
+	});
+});
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
 
 describe('parse_card', () => {
 	it('reads the current shape', () => {
@@ -62,5 +77,18 @@ describe('parse_card', () => {
 		expect(parse_card('null')).toEqual(empty);
 		expect(parse_card('7')).toEqual(empty);
 		expect(parse_card('"标题"')).toEqual(empty);
+	});
+});
+
+describe('clear_card', () => {
+	it('removes the current and legacy card keys, leaving unrelated data alone', () => {
+		for (const key of ['outro.card.v2', 'outro.card.v1', 'colophon.card.v2', 'colophon.card.v1']) {
+			store.set(key, '{}');
+		}
+		store.set('other', 'keep');
+
+		clear_card();
+
+		expect([...store.keys()]).toEqual(['other']);
 	});
 });

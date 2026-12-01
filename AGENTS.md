@@ -62,8 +62,11 @@ Nothing under `components/` imports from `lib/`: a component's own shape is decl
 | box appearance, solid | `ui/inputs.tsx` |
 | box appearance, dashed, and the pieces built on it | `ui/dashed.tsx` |
 | motion | `ui/tokens.ts` |
+| keyboard focus modality | `lib/keyboard_modality.ts` |
 | fully clickable row | `ui/link_list.tsx` |
 | canvas geometry | `lib/frame.ts` |
+| survey catalog and question edits | `lib/survey/catalog.ts` |
+| fixed survey questions | `lib/survey/fixed.ts` |
 | index tables | `_registry.ts(x)` |
 
 **Image capture** (`lib/image.ts`)
@@ -80,11 +83,18 @@ Nothing under `components/` imports from `lib/`: a component's own shape is decl
 - Footer links are a navigation list (`ui/link_list.tsx`): `nav > ul > li > a`, stacked tight, muted at rest, blue with an underline on hover; one heading level, one style, shared via `HEADING` in `tokens.ts`.
 | Back to the wizard: each step is its own page, content that has taken shape stops on the last step, reset goes back to the first step, and the step you were viewing is the address itself (one hash per step) — so refresh, history, and links from other pages all keep it. The four button variants differ only in color (40px outer height, 32px padding, 1px border), and dangerous actions rely on color and wording.
 - Home is not a route: it is where a hash that names no page lands (empty included), so `App` renders the page that name matches, or the home fallback, and leaving a page just clears the hash.
+- Defaults are first-run seeds, not fallbacks: card and survey data initialize only when their key is absent, and an existing empty survey list is a user deletion that stays empty. Delete data on the home page removes this app's card (current and legacy), survey, and draft keys, then reloads into first-run defaults; it is the only reset path.
 
-**Survey data**
+**Survey views**
 
-- A question writes `into` (`meta` / `block` / `title` / `footer`) to say where the answer goes, and writes `build` only when it needs processing.
-- Finishing a survey lays the answered parts over `DEFAULT_CARD` rather than clearing it, so a title or footer that was asked but left empty becomes an empty string; empty metadata and text blocks are dropped.
+- A survey is a questionnaire-shaped view of the current card, not a blank form and not a source of content; its answers exist only in the open form.
+- Every survey always asks the page title and footer as fixed questions; they are not editable and not part of the stored question list (`lib/survey/fixed.ts`).
+- The editable questions are only metadata rows and text blocks. A question with no default options is a blank single-line (metadata) or multi-line (text block) input; one or more default options turn it into a single-choice that still allows writing your own answer.
+- The option control has one implementation, `ChoiceInput`: customizable by default; the question-type control passes `customizable={false}` and shares the same option and keyboard-focus styling.
+- Surveys are plain storable data: `surveys/*` are seeds copied into `outro.surveys.v2` only when that key is absent; after that built-ins and custom views are one list, and every one can be edited or deleted (deletion is permanent, never reseeded).
+- Questions have no prefill of their own; the form reads the card, so an empty slot stays empty. Finishing a survey always writes the fixed title and footer (leaving them empty clears them), updates an asked metadata row or text block in place and drops it when cleared, and leaves everything the survey did not ask alone.
+- The manager lives at `#surveys`, the editor at `#surveys/<id>`, and a new view is drafted at `#surveys/new`. The editor autosaves its draft in `localStorage`: Save writes it to the catalog and returns to the list, while Back asks for confirmation and discards it, so a new view exists only after Save and survives a browser interruption.
+- In the editor every question is its own panel and Add question is a block-level dashed action; there is no questions wrapper. Answering starts from the home page cards; the manager and the editor only edit, save, or delete views. The edit tile on the home page is not a survey: it links to the wizard, which asks nothing.
 
 **Naming (Rust style)**
 
@@ -101,6 +111,7 @@ Names that belong to the platform keep their own spelling: intrinsic-element pro
 - One-line expressions in a module use `const` arrows, and anything needing a block uses a `function` declaration; components are always `function` — the same kind of thing does not switch style for convenience.
 - Identifiers, error and log messages, test titles, commit messages, and documentation (README, this file) are in English; comments are Chinese and single-line, design intent only, never implementation, values, or class names; no comment inside JSX; migration anchors only recognize old archives.
 - Do not write custom CSS; the only exceptions are `.safe-area` and the `@custom-variant press` in `style.css`. Tailwind's scan sources are hardcoded in `style.css` as `source(none)` + `@source`, so adding a directory means adding a line.
+- Keyboard: every interactive element is reachable and operable with Tab and Enter/Space; focus is the shared green outline from `ui/tokens.ts`, on the focused control or the box that holds it; anything clickable has a keyboard path to the same action. Mouse and touch focus never draw it: text fields opt out of native `:focus-visible`, and a field box only lights up under the global keyboard modality. That modality starts on Tab, or on a navigation/activation key outside a text field, and any pointer down clears it.
 
 ## Responsive
 
@@ -131,6 +142,6 @@ Names that belong to the platform keep their own spelling: intrinsic-element pro
 | Topic | Fact |
 |---|---|
 | Stack | Vite + Preact + TS (strict) + Tailwind v4 + `vite-plugin-singlefile`; icons from `lucide-preact` (on demand); no library for image capture |
-| Repository | `omninbs/outro`, online at https://omninbs.github.io/outro/; data is stored in localStorage (`outro.card.v2`, migrated from old keys) and there is no backend |
+| Repository | `omninbs/outro`, online at https://omninbs.github.io/outro/; data is stored in localStorage (`outro.card.v2`, migrated from old keys, `outro.surveys.v2`, and editor drafts in `outro.survey.draft.v2`) and there is no backend |
 | Favicon | `src/assets/favicon.svg` is the only static asset; `index.html` references it with the `?inline` query so the build keeps it a data URI inside `dist/index.html`, and it must stay out of `public/` or the single-file handoff loses it |
 | Release | pushing to main runs deploy.yml automatically (it runs the gate above; cancel stuck runs in Actions); to hand someone a file, `cp dist/index.html dist/outro.html` (opens over `file://`); `viewport-fit=cover` and `.safe-area` come as a pair, and deleting the meta silently disables it |

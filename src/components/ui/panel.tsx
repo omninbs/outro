@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 
-import { CARD_HEADING, HOVER } from './tokens';
+import { CARD_HEADING, FOCUS_WITHIN, HOVER } from './tokens';
 
 // 卡片的长相：窄屏横向贴边成一条带，横向留白改由里面的文字自己带一次
 const CARD =
@@ -22,7 +22,7 @@ export function Panel({
 	const head = title && (
 		<h2 class={`text-lg ${CARD_HEADING} narrow:px-inset`}>
 			{href ? (
-				<a href={href} class="after:absolute after:inset-0 after:content-['']">
+				<a href={href} class="focus:outline-none after:absolute after:inset-0 after:content-['']">
 					{title}
 				</a>
 			) : (
@@ -32,7 +32,9 @@ export function Panel({
 	);
 
 	// 可点件的反馈挂在卡片自己身上：指针落在卡片哪儿，描边与底色都跟着变
-	const shell = href ? `${CARD} relative press:border-ctp-mauve press:bg-ctp-surface0/40 ${HOVER}` : CARD;
+	const shell = href
+		? `${CARD} relative press:border-ctp-mauve press:bg-ctp-surface0/40 ${HOVER} ${FOCUS_WITHIN}`
+		: CARD;
 
 	return (
 		<section class={shell}>

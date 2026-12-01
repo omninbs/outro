@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 
 import { PlusIcon } from './icons';
-import { HOVER } from './tokens';
+import { FOCUS, HOVER } from './tokens';
 
 // 虚框的长相：一块用虚线围出来的空位，窄屏一样贴边，横向留白由里面自己带
 const DASHED =
@@ -10,7 +10,7 @@ const DASHED =
 // 虚框按钮的长相：铺一块虚框、竖排若干行
 const DASHED_BUTTON =
 	`${DASHED} flex w-full flex-col items-center justify-center gap-3 text-base ` +
-	`text-ctp-subtext0 press:border-ctp-mauve press:text-ctp-mauve ${HOVER}`;
+	`text-ctp-subtext0 press:border-ctp-mauve press:text-ctp-mauve ${HOVER} ${FOCUS}`;
 
 // 空位的一种：只说明这一处还没有内容
 export function EmptyHint({ children }: { children: ComponentChildren }) {

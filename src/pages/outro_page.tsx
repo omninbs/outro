@@ -4,7 +4,7 @@ import { useRef } from 'preact/hooks';
 import { COPY } from '../lib/copy';
 import { resolve_outro, type OutroBlock, type OutroMeta } from '../lib/outro';
 import type { CardData } from '../lib/types';
-import { BLOCK_HEADING, SUB_TEXT } from '../components/ui';
+import { BLOCK_HEADING, FOCUS_INSET, SUB_TEXT } from '../components/ui';
 
 // 页首：标题 + 一条短横线；标题空着就整块不渲染
 function OutroHeader({ title }: { title: string }) {
@@ -71,7 +71,7 @@ export function OutroPage({ data, on_exit }: { data: CardData; on_exit?: () => v
 	return (
 		// 整屏都是「回去」的靶子：点哪儿都行，键盘用 Tab 进来按回车或空格
 		<div
-			class="flex flex-1 cursor-pointer flex-col justify-center-safe"
+			class={`flex flex-1 cursor-pointer flex-col justify-center-safe ${FOCUS_INSET}`}
 			role={on_exit ? 'button' : undefined}
 			tabIndex={on_exit ? 0 : undefined}
 			aria-label={on_exit ? COPY.action.back_to_edit : undefined}

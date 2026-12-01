@@ -25,3 +25,30 @@ export const RISE = `${MOTION} starting:opacity-0`;
 
 // 交互态的颜色渐变：反馈是元素自己变色，不位移、不换形状，贴框的图标按钮连淡底也不给
 export const HOVER = MOTION;
+
+// 键盘焦点只有这一份：绿色描边，鼠标点击不出现
+export const FOCUS =
+	'group-data-[keyboard=true]:focus:outline-2 ' +
+	'group-data-[keyboard=true]:focus:outline-offset-2 ' +
+	'group-data-[keyboard=true]:focus:outline-ctp-green';
+
+// 焦点落在内部控件上时，由外框显示焦点（选项、整卡链接）
+export const FOCUS_WITHIN =
+	'group-data-[keyboard=true]:has-[:focus]:outline-2 ' +
+	'group-data-[keyboard=true]:has-[:focus]:outline-offset-2 ' +
+	'group-data-[keyboard=true]:has-[:focus]:outline-ctp-green';
+
+// 输入框只在键盘模态下点亮外框；鼠标点入不画，行尾图标仍用自己的焦点环
+export const FIELD_FOCUS =
+	'group-data-[keyboard=true]:has-[input:focus]:outline-2 ' +
+	'group-data-[keyboard=true]:has-[input:focus]:outline-offset-2 ' +
+	'group-data-[keyboard=true]:has-[input:focus]:outline-ctp-green ' +
+	'group-data-[keyboard=true]:has-[textarea:focus]:outline-2 ' +
+	'group-data-[keyboard=true]:has-[textarea:focus]:outline-offset-2 ' +
+	'group-data-[keyboard=true]:has-[textarea:focus]:outline-ctp-green';
+
+// 满屏的焦点环向内收，贴着视口的外描边会被裁掉
+export const FOCUS_INSET =
+	'group-data-[keyboard=true]:focus:outline-2 ' +
+	'group-data-[keyboard=true]:focus:outline-ctp-green ' +
+	'group-data-[keyboard=true]:focus:outline-offset-[-2px]';
