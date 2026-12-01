@@ -8,11 +8,10 @@ import { DescribeStep } from './describe_step';
 import { GenerateStep } from './generate_step';
 import { SummaryStep } from './summary_step';
 
-// 每一步能拿到的东西：当前内容 + 三个动作
+// 每一步能拿到的东西：当前内容 + 两个动作
 export interface StepContext {
 	data: CardData;
 	patch: Patch;
-	on_reset: () => void;
 	on_preview: () => void;
 }
 
@@ -42,9 +41,7 @@ export const STEPS: StepEntry[] = [
 		label: COPY.step.generate,
 		icon: SparklesIcon,
 		list_below: true,
-		body: ({ data, on_reset, on_preview }) => (
-			<GenerateStep data={data} on_reset={on_reset} on_preview={on_preview} />
-		),
+		body: ({ data, on_preview }) => <GenerateStep data={data} on_preview={on_preview} />,
 	},
 ];
 

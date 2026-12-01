@@ -9,13 +9,11 @@ import type { CardData, Patch } from './types';
 type CardValue = {
 	data: CardData;
 	patch: Patch;
-	reset: () => void;
 };
 
 const CARD_CONTEXT = createContext<CardValue>({
 	data: DEFAULT_CARD,
 	patch: () => {},
-	reset: () => {},
 });
 
 // 内容状态：读写与旧版迁移都在 persist 里，这里只管状态与动作
@@ -31,11 +29,7 @@ export function CardProvider({ children }: { children: ComponentChildren }) {
 		set_data((prev) => ({ ...prev, ...next }));
 	}, []);
 
-	const reset = useCallback(() => {
-		set_data(structuredClone(DEFAULT_CARD));
-	}, []);
-
-	const value = useMemo(() => ({ data, patch, reset }), [data, patch, reset]);
+	const value = useMemo(() => ({ data, patch }), [data, patch]);
 
 	return <CARD_CONTEXT.Provider value={value}>{children}</CARD_CONTEXT.Provider>;
 }

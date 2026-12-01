@@ -17,7 +17,6 @@ import { use_surveys } from './lib/survey/store';
 import type { Answers, Survey } from './lib/survey/types';
 import {
 	STEPS,
-	first_step_name,
 	last_step_name,
 	step_route,
 	type StepContext,
@@ -55,15 +54,11 @@ export function App() {
 // 向导页：一步一页
 function WizardView({ step }: { step: StepEntry }) {
 	const { navigate } = use_router();
-	const { data, patch, reset } = use_card();
+	const { data, patch } = use_card();
 	const index = STEPS.indexOf(step);
 	const ctx: StepContext = {
 		data,
 		patch,
-		on_reset: () => {
-			reset();
-			navigate(first_step_name());
-		},
 		on_preview: () => navigate('outro'),
 	};
 
