@@ -38,8 +38,9 @@ export const FOCUS_WITHIN =
 	'group-data-[keyboard=true]:has-[:focus]:outline-offset-2 ' +
 	'group-data-[keyboard=true]:has-[:focus]:outline-ctp-green';
 
-// 输入框只在键盘模态下点亮外框；鼠标点入不画，行尾图标仍用自己的焦点环
+// 输入框聚焦时描边自己变成主题色，鼠标点入也有回应；绿色焦点环仍只在键盘模态下画
 export const FIELD_FOCUS =
+	'focus-within:border-ctp-mauve ' +
 	'group-data-[keyboard=true]:has-[input:focus]:outline-2 ' +
 	'group-data-[keyboard=true]:has-[input:focus]:outline-offset-2 ' +
 	'group-data-[keyboard=true]:has-[input:focus]:outline-ctp-green ' +
