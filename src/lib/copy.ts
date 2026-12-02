@@ -71,8 +71,9 @@ export const COPY = {
 		finish: '完成',
 		prev: '上一步',
 		next: '下一步',
-		// 页脚那条外链的名字
+		// 页脚两条外链的名字
 		source: '源代码',
+		contribute: '投稿问卷视图',
 		back_home: '返回主页',
 		manage_surveys: '管理问卷视图',
 		delete_data: '删除数据',

@@ -2,15 +2,17 @@ import { COPY } from '../lib/copy';
 import { FOOTER_MIN_HEIGHT, footer_container, type PageWidth } from '../lib/layout';
 import { LinkList, SUB_TEXT, HEADING } from '../components/ui';
 
-// 页脚「链接」里那条外链指向的仓库
+// 页脚「链接」里那两条外链：仓库，以及投稿问卷视图的建 issue 页面
 const REPO_URL = 'https://github.com/omninbs/outro';
+const ISSUES_URL = `${REPO_URL}/issues/new`;
 
 // 页脚：由 PageShell 统一挂的固定件，宽度跟随所在页面；两栏只在放得下时才并排
 export function PageFooter({ width }: { width: PageWidth }) {
-	// 「返回主页」在应用内跳，「源代码」是外链
+	// 「返回主页」在应用内跳，其余是外链
 	const links = [
 		{ text: COPY.action.back_home, href: '#' },
 		{ text: COPY.action.source, href: REPO_URL, external: true },
+		{ text: COPY.action.contribute, href: ISSUES_URL, external: true },
 	];
 
 	return (
