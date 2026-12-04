@@ -2,7 +2,7 @@ import { COPY } from '../lib/copy';
 import { use_router } from '../lib/router';
 import { NEW_SURVEY_ROUTE, survey_edit_route } from '../lib/survey/routes';
 import { use_surveys } from '../lib/survey/store';
-import { ActionRow, AddButton, Button, ConfirmButton, Panel } from '../components/ui';
+import { ActionGroup, AddButton, Button, ConfirmButton, Panel } from '../components/ui';
 import { PageHeader } from './page_header';
 
 // 问卷目录：内置与自定义同列，可新建、编辑、删除；删除立即写进存档
@@ -19,12 +19,12 @@ export function SurveysPage() {
 			<div class="flex flex-col gap-6">
 				{surveys.map((survey) => (
 					<Panel key={survey.id} title={survey.title || COPY.survey.untitled}>
-						<div class="flex flex-col gap-3 narrow:px-inset">
-							<p class="text-base text-ctp-overlay0">
+						<div class="flex flex-col gap-3">
+							<p class="text-base text-ctp-overlay0 narrow:px-inset">
 								{survey.questions.length} {COPY.survey.question_count}
 							</p>
 
-							<div class="flex flex-wrap gap-2">
+							<ActionGroup>
 								<Button on_click={() => navigate(survey_edit_route(survey.id))}>
 									{COPY.action.edit_survey}
 								</Button>
@@ -34,7 +34,7 @@ export function SurveysPage() {
 								>
 									{COPY.action.delete_survey}
 								</ConfirmButton>
-							</div>
+							</ActionGroup>
 						</div>
 					</Panel>
 				))}
@@ -43,10 +43,6 @@ export function SurveysPage() {
 					{COPY.action.new_survey}
 				</AddButton>
 			</div>
-
-			<ActionRow>
-				<Button on_click={() => navigate(null)}>{COPY.action.back_home}</Button>
-			</ActionRow>
 		</div>
 	);
 }

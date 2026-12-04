@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 import { Stage } from '../pages/stage';
-import { Button, Panel, SUB_TEXT } from '../components/ui';
+import { Button, ActionGroup, Panel, SUB_TEXT } from '../components/ui';
 import { COPY } from '../lib/copy';
 import { OUTPUTS, save_image, type OutputPreset } from '../lib/image';
 import type { CardData } from '../lib/types';
@@ -30,7 +30,6 @@ export function GenerateStep({ data, on_preview }: { data: CardData; on_preview:
 	const save_buttons = OUTPUTS.map((preset) => (
 		<Button
 			key={preset.suffix}
-			class="narrow:px-1"
 			disabled={job !== null}
 			on_click={() => {
 				set_failed(false);
@@ -43,16 +42,16 @@ export function GenerateStep({ data, on_preview }: { data: CardData; on_preview:
 		</Button>
 	));
 
-	// 四颗动作排成一行：窄屏收窄按钮的横向留白，仍不换行
+	// 四颗动作一组：窄屏各占一行，谁也用不着挤出标准盒子
 	return (
 		<Panel title={COPY.step.generate}>
 			<p class={`${SUB_TEXT} narrow:px-inset`}>{COPY.hint.generate}</p>
-			<div class="flex items-center gap-x-2 narrow:gap-x-1.5 narrow:px-inset">
-				<Button variant="primary" class="narrow:px-1" on_click={on_preview}>
+			<ActionGroup>
+				<Button variant="primary" on_click={on_preview}>
 					{COPY.action.preview}
 				</Button>
 				{save_buttons}
-			</div>
+			</ActionGroup>
 			{failed && <p class="text-base text-ctp-red narrow:px-inset">{COPY.hint.save_failed}</p>}
 
 			{job && <Stage preset={job.preset} data={data} on_card={set_card} />}

@@ -37,6 +37,12 @@ npm run typecheck && npm test && npm run build
 
 ## Code conventions
 
+**Componentization and consistency**
+
+A page is readable only as a composition of a small vocabulary: every surface, control, and action row is one word with one meaning, and a reader who has learned that word in one place must be able to predict it in every other. Componentization is how that vocabulary stays honest — each word exists once, in the layer that owns it, and the component is the only place that answers what a thing looks like and how it behaves; a call site decides where the word appears and what it does, never how it is painted. A prop or a class that reshapes the box from the outside splits the word into dialects, and every later change then has to be made once per dialect — which is the whole cost componentization was meant to remove.
+
+Consistency is not sameness, it is that a visible difference always carries a difference in meaning. When a place needs another arrangement, weight, or behavior, the honest answer is another word — a component of its own in its own layer — not a switch that makes one word say two things; and a breakpoint may rearrange a page, since that is a different context for the same word, but it must never redefine the word itself.
+
 **Layout**
 
 - One-dimensional layout is always flex + `gap-*` (rows, columns, nesting, proportional two-column splits); `min-w-0` on every column; `items-start` only in the row direction; conditional rendering takes its spacing from the parent's `gap`, not `space-y-*`; a bare child in a column that should be content-width gets `self-start`.
@@ -63,7 +69,10 @@ Nothing under `components/` imports from `lib/`: a component's own shape is decl
 | box appearance, dashed, and the pieces built on it | `ui/dashed.tsx` |
 | motion | `ui/tokens.ts` |
 | keyboard focus modality | `lib/keyboard_modality.ts` |
-| fully clickable row | `ui/link_list.tsx` |
+| fully clickable row, and the destructive line beside it | `ui/link_list.tsx` |
+| two-press confirmation | `ui/confirm.ts` |
+| a row of peer actions | `ui/action_group.tsx` |
+| footer lines | `pages/page_footer.tsx` |
 | canvas geometry | `lib/frame.ts` |
 | survey catalog and question edits | `lib/survey/catalog.ts` |
 | fixed survey questions | `lib/survey/fixed.ts` |
@@ -80,10 +89,10 @@ Nothing under `components/` imports from `lib/`: a component's own shape is decl
 **Behaviour**
 
 - Keep controls and the card separate: the final page has no controls, going back is by clicking anywhere, and actions live in the third wizard step.
-- Footer links are a navigation list (`ui/link_list.tsx`): `nav > ul > li > a`, stacked tight, muted at rest, blue with an underline on hover; one heading level, one style, shared via `HEADING` in `tokens.ts`.
-- Back to the wizard: each step is its own page, content that has taken shape stops on the last step, and the step you were viewing is the address itself (one hash per step) — so refresh, history, and links from other pages all keep it. The four button variants differ only in color (40px outer height, 32px padding, 1px border); the generate action row tightens horizontal padding on narrow screens so its four actions stay on one line, and dangerous actions rely on color and wording.
+- Footer lines are one list (`ui/link_list.tsx`): navigation is `nav > ul > li > a` and the destructive line is a `<button>` in that same list, all stacked tight; links are muted at rest and blue with an underline on hover, the destructive one is red, armed by the first press and run by the second, with the confirmation itself in `ui/confirm.ts`. Which lines a page carries is that page's own call (`footer` on `PageShell`); the footer only knows what each line is. A page that only needs to go back leaves that to the footer; a flow's own exits and advances still live in its action row.
+- Back to the wizard: each step is its own page, content that has taken shape stops on the last step, and the step you were viewing is the address itself (one hash per step) — so refresh, history, and links from other pages all keep it. The four button variants differ only in color (40px outer height, 32px padding, 1px border); the four generate actions keep that box and stack one per line on narrow screens, and dangerous actions rely on color and wording.
 - Home is not a route: it is where a hash that names no page lands (empty included), so `App` renders the page that name matches, or the home fallback, and leaving a page just clears the hash.
-- Defaults are first-run seeds, not fallbacks: card and survey data initialize only when their key is absent, and an existing empty survey list is a user deletion that stays empty. Delete data on the home page removes this app's card (current and legacy), survey, and draft keys, then reloads into first-run defaults; it is the only reset path.
+- Defaults are first-run seeds, not fallbacks: card and survey data initialize only when their key is absent, and an existing empty survey list is a user deletion that stays empty. Delete data in the footer removes this app's card (current and legacy), survey, and draft keys, then reloads into first-run defaults; it is the only reset path.
 
 **Survey views**
 

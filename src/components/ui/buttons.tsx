@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 
+import { use_confirm } from './confirm';
 import { FOCUS, HOVER } from './tokens';
 import { CloseIcon } from './icons';
 
@@ -21,14 +21,12 @@ export function Button({
 	on_blur,
 	variant = 'ghost',
 	disabled,
-	class: cls,
 }: {
 	children: ComponentChildren;
 	on_click?: () => void;
 	on_blur?: () => void;
 	variant?: ButtonVariant;
 	disabled?: boolean;
-	class?: string;
 }) {
 	return (
 		<button
@@ -36,7 +34,7 @@ export function Button({
 			onClick={on_click}
 			onBlur={on_blur}
 			disabled={disabled}
-			class={`rounded-md text-base font-medium ${HOVER} ${FOCUS} ${VARIANTS[variant]} ${cls ?? ''} disabled:cursor-not-allowed disabled:opacity-50`}
+			class={`rounded-md text-base font-medium ${HOVER} ${FOCUS} ${VARIANTS[variant]} disabled:cursor-not-allowed disabled:opacity-50`}
 		>
 			{children}
 		</button>
@@ -56,26 +54,13 @@ export function ConfirmButton({
 	// 确认态的窗口：失焦与超时都退回
 	timeout_ms?: number;
 }) {
-	const [confirming, set_confirming] = useState(false);
-
-	useEffect(() => {
-		if (!confirming) return;
-		const timer = setTimeout(() => set_confirming(false), timeout_ms);
-		return () => clearTimeout(timer);
-	}, [confirming, timeout_ms]);
+	const { confirming, trigger, reset } = use_confirm(on_confirm, timeout_ms);
 
 	return (
 		<Button
 			variant={confirming ? 'danger_solid' : 'danger'}
-			on_click={() => {
-				if (!confirming) {
-					set_confirming(true);
-					return;
-				}
-				set_confirming(false);
-				on_confirm();
-			}}
-			on_blur={() => set_confirming(false)}
+			on_click={trigger}
+			on_blur={reset}
 		>
 			{confirming ? confirm_label : children}
 			<span role="status" class="sr-only">

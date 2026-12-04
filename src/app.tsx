@@ -63,7 +63,7 @@ function WizardView({ step }: { step: StepEntry }) {
 	};
 
 	return (
-		<PageShell>
+		<PageShell footer={["back", "manage", "delete"]}>
 			<WizardShell
 				steps={STEPS}
 				current={index}
@@ -117,13 +117,12 @@ function SurveyView({ survey }: { survey: Survey }) {
 	};
 
 	return (
-		<PageShell width="standard">
+		<PageShell width="standard" footer={["back", "manage", "delete"]}>
 			<SurveyPage
 				key={survey.id}
 				survey={survey}
 				initial_answers={read_answers(survey, data)}
 				on_finish={finish}
-				on_exit={() => navigate(null)}
 			/>
 		</PageShell>
 	);
@@ -143,7 +142,7 @@ function OutroView() {
 // 问卷目录页：问卷清单，新建、编辑、删除都在这里
 function SurveysView() {
 	return (
-		<PageShell width="standard">
+		<PageShell width="standard" footer={["back", "contribute", "delete"]}>
 			<SurveysPage />
 		</PageShell>
 	);
@@ -152,7 +151,7 @@ function SurveysView() {
 // 新建问卷：保存前只在编辑器里起草，不进入目录
 function NewSurveyView() {
 	return (
-		<PageShell width="standard">
+		<PageShell width="standard" footer={["back", "manage", "delete"]}>
 			<NewSurveyEditorPage />
 		</PageShell>
 	);
@@ -161,7 +160,7 @@ function NewSurveyView() {
 // 问卷编辑页：改动留在草稿里，保存后写回目录
 function SurveyEditorView({ survey }: { survey: Survey }) {
 	return (
-		<PageShell width="standard">
+		<PageShell width="standard" footer={["back", "manage", "delete"]}>
 			<SurveyEditorPage key={survey.id} survey={survey} />
 		</PageShell>
 	);
@@ -170,7 +169,7 @@ function SurveyEditorView({ survey }: { survey: Survey }) {
 // 主页：认不出名字的落点
 function HomeView() {
 	return (
-		<PageShell width="standard">
+		<PageShell width="standard" footer={["manage", "source", "delete"]}>
 			<HomePage />
 		</PageShell>
 	);

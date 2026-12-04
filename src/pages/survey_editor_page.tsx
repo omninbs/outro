@@ -16,6 +16,7 @@ import { NEW_SURVEY_ID, SURVEYS_ROUTE } from '../lib/survey/routes';
 import { use_surveys } from '../lib/survey/store';
 import type { Question, QuestionPlacement, Survey } from '../lib/survey/types';
 import {
+	ActionGroup,
 	ActionRow,
 	AddButton,
 	Button,
@@ -84,14 +85,14 @@ function QuestionEditor({
 				copy={OPTION_COPY}
 			/>
 
-			<div class="flex flex-wrap gap-2 narrow:px-inset">
+			<ActionGroup>
 				<Button disabled={!can_up} on_click={() => on_move(-1)}>
 					{COPY.action.move_up}
 				</Button>
 				<Button disabled={!can_down} on_click={() => on_move(1)}>
 					{COPY.action.move_down}
 				</Button>
-			</div>
+			</ActionGroup>
 		</div>
 	);
 }

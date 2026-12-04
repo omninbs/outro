@@ -12,12 +12,10 @@ export function SurveyPage({
 	survey,
 	initial_answers,
 	on_finish,
-	on_exit,
 }: {
 	survey: Survey;
 	initial_answers: Answers;
 	on_finish: (answers: Answers) => void;
-	on_exit: () => void;
 }) {
 	const [answers, set_answers] = useState<Answers>(() => ({ ...initial_answers }));
 
@@ -60,7 +58,6 @@ export function SurveyPage({
 			</Panel>
 
 			<ActionRow>
-				<Button on_click={on_exit}>{COPY.action.back_home}</Button>
 				<Button variant="primary" on_click={() => on_finish(answers)}>
 					{COPY.action.finish}
 				</Button>
