@@ -1,5 +1,5 @@
 // 界面文案集中定义：界面显示的文字一律取此处，一处定义、各处引用。
-export const COPY = {
+const ZH = {
 	// 应用名：用得到它的地方都取这里
 	brand: '结尾页生成器',
 
@@ -90,6 +90,10 @@ export const COPY = {
 		move_down: '下移',
 		back_to_surveys: '返回列表',
 		confirm_discard: '确认放弃',
+		// 一行、一块、一条选项的行尾删除：只是删掉这一项，不说删的是什么
+		delete: '删除',
+		// 确认态的第二下：动作名翻成了问句，这一句替屏幕阅读器说清还要再按一下
+		confirming: '再点一下确认',
 	},
 
 	// 三档成品的名字：存图按钮上接在「保存」后面，认的是哪一档
@@ -113,6 +117,12 @@ export const COPY = {
 			meta: '元数据',
 			block: '文本块',
 		},
+		// 单选那一组的第三种形态：自己写；叉掉回到预设
+		choice: {
+			custom: '自定义',
+			write_own: '自己写',
+			revert: '退回选项',
+		},
 	},
 
 	// 「生成」那一步的说明段与存图失败提示
@@ -132,3 +142,136 @@ export const COPY = {
 	empty_blocks: '没有文本块',
 	empty_options: '没有选项',
 } as const;
+
+// 每种语言都得把同一套话说全：漏一句、多说一句，编译期就报出来
+type CopyShape<T> = { [K in keyof T]: T[K] extends string ? string : CopyShape<T[K]> };
+export type Copy = CopyShape<typeof ZH>;
+
+// 语言：地址、界面文案、浏览器语言三处认的只有这两个
+export type Locale = 'zh-CN' | 'en';
+
+const EN: Copy = {
+	brand: 'Outro Page Maker',
+	tagline: 'A small tool for making video outro pages',
+
+	page: {
+		home: 'Pick a way to edit the current content',
+		wizard: 'Fill in the content step by step, then build the outro page',
+		surveys: 'Survey views',
+		surveys_description: 'Manage survey views of the current content',
+		survey_view_description: 'Edit the current content one question at a time',
+		survey_editor: 'Edit survey view',
+	},
+
+	entry: {
+		edit: {
+			title: 'Edit form',
+			description: 'Edit the current content directly',
+		},
+	},
+
+	step: {
+		summary: 'Summary',
+		describe: 'Describe',
+		generate: 'Generate',
+	},
+
+	section: {
+		title: 'Title',
+		meta: 'Metadata',
+		blocks: 'Text blocks',
+		footer: 'Footer',
+		list: 'List',
+		links: 'Links',
+		view: 'View info',
+	},
+
+	field: {
+		title: 'Page title',
+		footer_text: 'Footer text',
+		meta_label: 'Name',
+		meta_value: 'Content',
+		block_label: 'Heading (optional)',
+		block_text: 'Body',
+		survey_name: 'Name',
+		question_label: 'Question',
+		question_type: 'Question type',
+		question_options: 'Default options',
+	},
+
+	action: {
+		add_meta: 'Add metadata',
+		add_block: 'Add text block',
+		preview: 'Preview',
+		back_to_edit: 'Back to editing',
+		save: 'Save',
+		finish: 'Finish',
+		prev: 'Back',
+		next: 'Next',
+		source: 'Source code',
+		contribute: 'Submit a survey view',
+		back_home: 'Back to home',
+		manage_surveys: 'Manage survey views',
+		delete_data: 'Delete data',
+		confirm_delete_data: 'Confirm delete',
+		new_survey: 'New survey view',
+		edit_survey: 'Edit',
+		delete_survey: 'Delete',
+		confirm_delete_survey: 'Confirm delete',
+		add_question: 'Add question',
+		delete_question: 'Delete question',
+		add_option: 'Add option',
+		delete_option: 'Delete option',
+		move_up: 'Move up',
+		move_down: 'Move down',
+		back_to_surveys: 'Back to list',
+		confirm_discard: 'Confirm discard',
+		delete: 'Delete',
+		confirming: 'Press again to confirm',
+	},
+
+	output: {
+		portrait: 'Portrait',
+		square: 'Square',
+		landscape: 'Landscape',
+	},
+
+	survey: {
+		untitled: 'Untitled survey view',
+		placeholder: {
+			title: 'New survey view',
+			question: 'Untitled question',
+		},
+		option_hint: 'Option text',
+		question_count: 'questions',
+		empty: 'No survey views yet',
+		type: {
+			meta: 'Metadata',
+			block: 'Text block',
+		},
+		choice: {
+			custom: 'Custom',
+			write_own: 'Write your own',
+			revert: 'Back to options',
+		},
+	},
+
+	hint: {
+		generate: 'Tap anywhere on the preview to go back',
+		save_failed: 'Could not save: this browser cannot draw the image.',
+	},
+
+	placeholder: 'Not shown',
+
+	empty: 'Empty',
+
+	empty_meta: 'No metadata',
+	empty_blocks: 'No text blocks',
+	empty_options: 'No options',
+};
+
+// 语言表：界面文案按当前语言从这儿取
+export const COPY: Record<Locale, Copy> = { 'zh-CN': ZH, en: EN };
+
+// 切换语言那一行写的是另一种语言自己的名字，不随界面语言变
+export const LOCALE_NAMES: Record<Locale, string> = { 'zh-CN': '中文', en: 'English' };

@@ -6,6 +6,7 @@ export function KeyValueRow({
 	value,
 	label_placeholder,
 	value_placeholder,
+	remove_label,
 	on_label_change,
 	on_value_change,
 	on_remove,
@@ -14,12 +15,14 @@ export function KeyValueRow({
 	value: string;
 	label_placeholder: string;
 	value_placeholder: string;
+	// 行尾那颗图标的名字：这一行删的是什么，由调用方说
+	remove_label: string;
 	on_label_change: (label: string) => void;
 	on_value_change: (value: string) => void;
 	on_remove: () => void;
 }) {
 	return (
-		<BareRow action={<IconButton label="删除" on_click={on_remove} />}>
+		<BareRow action={<IconButton label={remove_label} on_click={on_remove} />}>
 			<div class="flex min-w-0 flex-1 items-center gap-2 narrow:flex-col narrow:items-stretch">
 				<input
 					type="text"

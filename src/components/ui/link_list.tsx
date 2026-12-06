@@ -14,10 +14,17 @@ export type LinkItem = {
 export type ActionItem = {
 	text: string;
 	confirm_label: string;
+	confirm_hint: string;
 	on_click: () => void;
 };
 
-export type ListItem = LinkItem | ActionItem;
+// 一条按下即生效的动作：不翻确认态，长相与链接同一行
+export type PressItem = {
+	text: string;
+	on_click: () => void;
+};
+
+export type ListItem = LinkItem | ActionItem | PressItem;
 
 // 链接那一行的长相：整行可点、竖排紧挨，按下只加下划线、不填底色；颜色归各自的词
 const LINK_ROW = 'block w-full py-2 text-left press:underline decoration-[0.1em] underline-offset-[0.25em]';
@@ -35,10 +42,16 @@ export function LinkList({ items }: { items: readonly ListItem[] }) {
 				>
 					{item.text}
 				</a>
-			) : (
-				<ConfirmLink confirm_label={item.confirm_label} on_confirm={item.on_click}>
+			) : 'confirm_label' in item ? (
+				<ConfirmLink
+					confirm_label={item.confirm_label}
+					confirm_hint={item.confirm_hint}
+					on_confirm={item.on_click}
+				>
 					{item.text}
 				</ConfirmLink>
+			) : (
+				<PressLink on_click={item.on_click}>{item.text}</PressLink>
 			)}
 		</li>
 	));
@@ -46,14 +59,30 @@ export function LinkList({ items }: { items: readonly ListItem[] }) {
 	return <ul>{rows}</ul>;
 }
 
+// 即刻生效的动作：与链接同排同节奏，颜色也一样，因为它不是危险动作
+function PressLink({ children, on_click }: { children: ComponentChildren; on_click: () => void }) {
+	return (
+		<button
+			type="button"
+			onClick={on_click}
+			class={`${LINK_ROW} text-ctp-subtext0 press:text-ctp-blue ${HOVER} ${FOCUS}`}
+		>
+			{children}
+		</button>
+	);
+}
+
 // 危险动作：与链接同排同节奏，红字，点两下才执行
 export function ConfirmLink({
 	children,
 	confirm_label,
+	confirm_hint,
 	on_confirm,
 }: {
 	children: ComponentChildren;
 	confirm_label: ComponentChildren;
+	// 确认态里替屏幕阅读器说清还要再按一下
+	confirm_hint: string;
 	on_confirm: () => void;
 }) {
 	const { confirming, trigger, reset } = use_confirm(on_confirm);
@@ -67,7 +96,7 @@ export function ConfirmLink({
 		>
 			{confirming ? confirm_label : children}
 			<span role="status" class="sr-only">
-				{confirming ? '再点一下确认' : ''}
+				{confirming ? confirm_hint : ''}
 			</span>
 		</button>
 	);

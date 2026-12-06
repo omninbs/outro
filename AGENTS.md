@@ -7,13 +7,13 @@ An outro-page generator: fill in a few fields and get a page that is ready to sc
 - State the plan in Chinese before starting; report only conclusions, changed files, and validation.
 - Never edit `README.md` — it is the author's file, not the AI's.
 - Batch parallel tool calls; save tokens: skip reconciliation tests, probes, and online checks, and merge commands where possible; keep each command under 10s.
-- Run the gate, then commit. When a tradeoff is unclear, ask first — do not re-argue a rejected direction.
+- Run the gate; commit only when asked — one commit per finished task, never per file or per step. When a tradeoff is unclear, ask first — do not re-argue a rejected direction.
 
 ## Commits
 
 | Rule | Value |
 |---|---|
-| Shape | one thing per commit; a single line `<type>: <description>` |
+| Shape | one commit per finished task, never per file or per step; a single line `<type>: <description>` |
 | Style | English, ≤50 chars, no punctuation |
 | Types | `feat` / `fix` / `docs` / `style` / `refactor` / `test` / `chore` |
 | Push | only when explicitly asked (prefix `GIT_SSH_COMMAND="ssh -F /dev/null"`); never verify online afterwards |
@@ -63,7 +63,8 @@ Nothing under `components/` imports from `lib/`: a component's own shape is decl
 
 | Knowledge | Home |
 |---|---|
-| copy | `lib/copy.ts`; a generic component writes fixed words inline and takes the rest as props |
+| copy | `lib/copy.ts`; one table per language, a component spells no word of its own and takes the words as props |
+| current language | `lib/locale.tsx`; `use_copy()` for the words, `use_locale()` for the switch |
 | content | `lib/outro.ts` |
 | box appearance, solid | `ui/inputs.tsx` |
 | box appearance, dashed, and the pieces built on it | `ui/dashed.tsx` |
@@ -89,10 +90,11 @@ Nothing under `components/` imports from `lib/`: a component's own shape is decl
 **Behaviour**
 
 - Keep controls and the card separate: the final page has no controls, going back is by clicking anywhere, and actions live in the third wizard step.
-- Footer lines are one list (`ui/link_list.tsx`): navigation is `nav > ul > li > a` and the destructive line is a `<button>` in that same list, all stacked tight; links are muted at rest and blue with an underline on hover, the destructive one is red, armed by the first press and run by the second, with the confirmation itself in `ui/confirm.ts`. Which lines a page carries is that page's own call (`footer` on `PageShell`); the footer only knows what each line is. A page that only needs to go back leaves that to the footer; a flow's own exits and advances still live in its action row.
+- Footer lines are one list (`ui/link_list.tsx`): navigation is `nav > ul > li > a` and the destructive line is a `<button>` in that same list, all stacked tight; links are muted at rest and blue with an underline on hover, the destructive one is red, armed by the first press and run by the second, with the confirmation itself in `ui/confirm.ts`. Which lines a page carries is that page's own call (`footer` on `PageShell`); the footer only knows what each line is. A page that only needs to go back leaves that to the footer; a flow's own exits and advances still live in its action row. The language line is a plain action, not a destination: it names the other language in that language's own spelling and switches on the first press.
 - Back to the wizard: each step is its own page, content that has taken shape stops on the last step, and the step you were viewing is the address itself (one hash per step) — so refresh, history, and links from other pages all keep it. The four button variants differ only in color (40px outer height, 32px padding, 1px border); the four generate actions keep that box and stack one per line on narrow screens, and dangerous actions rely on color and wording.
 - Home is not a route: it is where a hash that names no page lands (empty included), so `App` renders the page that name matches, or the home fallback, and leaving a page just clears the hash.
-- Defaults are first-run seeds, not fallbacks: card and survey data initialize only when their key is absent, and an existing empty survey list is a user deletion that stays empty. Delete data in the footer removes this app's card (current and legacy), survey, and draft keys, then reloads into first-run defaults; it is the only reset path.
+- Defaults are first-run seeds, not fallbacks: card and survey data initialize only when their key is absent, and an existing empty survey list is a user deletion that stays empty. Delete data in the footer removes this app's card (current and legacy), survey, draft, and language keys, then reloads into first-run defaults; it is the only reset path.
+- Language: the interface speaks Chinese and English, and every word it shows comes from `COPY` (`lib/copy.ts`) — one complete table per language, so a missing or extra sentence fails typecheck. The current language starts from the browser and is remembered; it drives the copy, the switch itself, and `<html lang>`, and it never touches user content (`lib/outro.ts`, `surveys/*`, the card archive), which is written by the user and stored as it is.
 
 **Survey views**
 
@@ -140,7 +142,7 @@ Names that belong to the platform keep their own spelling: intrinsic-element pro
 
 | Topic | Rule |
 |---|---|
-| Where copy lives | Copy a page or step shows goes into `COPY` (`lib/copy.ts`), whole-sentence descriptions included; a generic component writes the words it never varies inline and takes the words a caller may vary as props, and it never imports `lib/copy`; `surveys/*` is content data, and `DEFAULT_CARD` prefills and `persist.ts` old-archive literals are content truths and migration anchors, so they do not go in |
+| Where copy lives | Copy a page or step shows goes into `COPY` (`lib/copy.ts`), whole-sentence descriptions included, with one table per language; nothing under `components/` spells a word of its own, it takes the words a caller may vary as props, and it never imports `lib/copy` or `lib/locale`; `surveys/*` is content data, and `DEFAULT_CARD` prefills and `persist.ts` old-archive literals are content truths and migration anchors, so they do not go in |
 | Category names | spell them out in full; options are common values rather than the full set; long single-choice keeps a custom option, and what you type yourself still reaches the outro page |
 | Long-answer options | whole paragraphs laid out vertically as full-width blocks, and tapping one fills the whole paragraph into the box; they are mutually exclusive, the box appears only after tapping the custom option, and × reverts |
 | No fallback copy | the title block including its rule, and the footer signature line, do not render; spacing on conditional rendering uses `gap`; placeholder hints are limited to the hide option, write-your-own in the custom form, and the blank survey title and question label; a prefill that is not shown is not written |
@@ -152,6 +154,6 @@ Names that belong to the platform keep their own spelling: intrinsic-element pro
 | Topic | Fact |
 |---|---|
 | Stack | Vite + Preact + TS (strict) + Tailwind v4 + `vite-plugin-singlefile`; icons from `lucide-preact` (on demand); no library for image capture |
-| Repository | `omninbs/outro`, online at https://omninbs.github.io/outro/; data is stored in localStorage (`outro.card.v2`, migrated from old keys, `outro.surveys.v2`, and editor drafts in `outro.survey.draft.v2`) and there is no backend |
+| Repository | `omninbs/outro`, online at https://omninbs.github.io/outro/; data is stored in localStorage (`outro.card.v2`, migrated from old keys, `outro.surveys.v2`, editor drafts in `outro.survey.draft.v2`, and the language in `outro.locale.v1`) and there is no backend |
 | Favicon | `src/assets/favicon.svg` is the only static asset; `index.html` references it with the `?inline` query so the build keeps it a data URI inside `dist/index.html`, and it must stay out of `public/` or the single-file handoff loses it |
 | Release | pushing to main runs deploy.yml automatically (it runs the gate above; cancel stuck runs in Actions); to hand someone a file, `cp dist/index.html dist/outro.html` (opens over `file://`); `viewport-fit=cover` and `.safe-area` come as a pair, and deleting the meta silently disables it |

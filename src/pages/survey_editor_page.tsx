@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 import { ChoiceInput } from '../components/widgets/choice_input';
 import { OptionEditor } from '../components/widgets/option_editor';
-import { COPY } from '../lib/copy';
+import { use_copy } from '../lib/locale';
 import { use_router } from '../lib/router';
 import {
 	add_question,
@@ -28,19 +28,6 @@ import {
 } from '../components/ui';
 import { PageHeader } from './page_header';
 
-const TYPE_OPTIONS = [
-	{ value: 'meta', label: COPY.survey.type.meta },
-	{ value: 'block', label: COPY.survey.type.block },
-] as const;
-
-const OPTION_COPY = {
-	label: COPY.field.question_options,
-	value: COPY.survey.option_hint,
-	empty: COPY.empty_options,
-	add: COPY.action.add_option,
-	remove: COPY.action.delete_option,
-};
-
 // 一道自定义题的编辑块：题面、元数据 / 文本块、选项与顺序都在这儿
 function QuestionEditor({
 	question,
@@ -57,40 +44,54 @@ function QuestionEditor({
 	on_remove: () => void;
 	on_move: (by: -1 | 1) => void;
 }) {
+	const copy = use_copy();
 	const update = (patch: Partial<Question>) => on_change({ ...question, ...patch });
+
+	// 题目类型只有两种：落到元数据还是文本块
+	const type_options = [
+		{ value: 'meta', label: copy.survey.type.meta },
+		{ value: 'block', label: copy.survey.type.block },
+	];
 
 	return (
 		<div class="flex flex-col gap-3">
-			<Field label={COPY.field.question_label}>
+			<Field label={copy.field.question_label}>
 				<TextInput
 					value={question.label}
 					on_input={(label) => update({ label })}
-					placeholder={COPY.survey.placeholder.question}
-					action={<IconButton label={COPY.action.delete_question} on_click={on_remove} />}
+					placeholder={copy.survey.placeholder.question}
+					action={<IconButton label={copy.action.delete_question} on_click={on_remove} />}
 				/>
 			</Field>
 
 			<ChoiceInput
-				label={COPY.field.question_type}
+				label={copy.field.question_type}
 				value={question.into}
 				on_change={(into) => update({ into: into as QuestionPlacement })}
-				options={TYPE_OPTIONS}
+				options={type_options}
 				customizable={false}
+				copy={copy.survey.choice}
 			/>
 
 			<OptionEditor
 				values={question.options ?? []}
 				on_change={(options) => update({ options })}
 				long={question.into === 'block'}
-				copy={OPTION_COPY}
+				copy={{
+					label: copy.field.question_options,
+					value: copy.survey.option_hint,
+					empty: copy.empty_options,
+					add: copy.action.add_option,
+					remove: copy.action.delete_option,
+				}}
 			/>
 
 			<ActionGroup>
 				<Button disabled={!can_up} on_click={() => on_move(-1)}>
-					{COPY.action.move_up}
+					{copy.action.move_up}
 				</Button>
 				<Button disabled={!can_down} on_click={() => on_move(1)}>
-					{COPY.action.move_down}
+					{copy.action.move_down}
 				</Button>
 			</ActionGroup>
 		</div>
@@ -107,6 +108,7 @@ export function NewSurveyEditorPage() {
 export function SurveyEditorPage({ survey, is_new = false }: { survey: Survey; is_new?: boolean }) {
 	const { add, replace } = use_surveys();
 	const { navigate } = use_router();
+	const copy = use_copy();
 	const draft_id = is_new ? NEW_SURVEY_ID : survey.id;
 	const [draft, set_draft] = useState(() => load_draft(draft_id) ?? survey);
 
@@ -128,15 +130,15 @@ export function SurveyEditorPage({ survey, is_new = false }: { survey: Survey; i
 
 	return (
 		<div class="flex flex-col gap-6">
-			<PageHeader title={COPY.page.survey_editor} description={COPY.page.survey_view_description} />
+			<PageHeader title={copy.page.survey_editor} description={copy.page.survey_view_description} />
 
-			<Panel title={COPY.section.view}>
+			<Panel title={copy.section.view}>
 				<div class="flex flex-col gap-4">
-					<Field label={COPY.field.survey_name}>
+					<Field label={copy.field.survey_name}>
 						<TextInput
 							value={draft.title}
 							on_input={(title) => set_draft((prev) => ({ ...prev, title }))}
-							placeholder={COPY.survey.placeholder.title}
+							placeholder={copy.survey.placeholder.title}
 						/>
 					</Field>
 				</div>
@@ -156,15 +158,19 @@ export function SurveyEditorPage({ survey, is_new = false }: { survey: Survey; i
 			))}
 
 			<AddButton on_click={() => set_draft((prev) => add_question(prev))}>
-				{COPY.action.add_question}
+				{copy.action.add_question}
 			</AddButton>
 
 			<ActionRow>
-				<ConfirmButton confirm_label={COPY.action.confirm_discard} on_confirm={leave}>
-					{COPY.action.back_to_surveys}
+				<ConfirmButton
+					confirm_label={copy.action.confirm_discard}
+					confirm_hint={copy.action.confirming}
+					on_confirm={leave}
+				>
+					{copy.action.back_to_surveys}
 				</ConfirmButton>
 				<Button variant="primary" on_click={save}>
-					{COPY.action.save}
+					{copy.action.save}
 				</Button>
 			</ActionRow>
 		</div>

@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 
-import { COPY } from '../lib/copy';
+import { use_copy } from '../lib/locale';
 import { Stepper, type StepDef } from '../components/widgets/stepper';
 import { FADE } from '../components/ui';
 import { PageHeader } from './page_header';
@@ -24,9 +24,11 @@ export function WizardShell({
 	side_list: ComponentChildren;
 	children: ComponentChildren;
 }) {
+	const copy = use_copy();
+
 	return (
 		<div class="flex flex-col gap-6">
-			<PageHeader title={COPY.brand} description={COPY.page.wizard} />
+			<PageHeader title={copy.brand} description={copy.page.wizard} />
 
 			<Stepper steps={steps} current={current} on_select={on_select} />
 

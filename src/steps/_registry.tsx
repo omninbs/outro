@@ -1,8 +1,7 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 
-import type { StepDef } from '../components/widgets/stepper';
 import { ListIcon, PenLineIcon, SparklesIcon } from '../components/ui';
-import { COPY } from '../lib/copy';
+import type { Copy } from '../lib/copy';
 import type { CardData, Patch } from '../lib/types';
 import { DescribeStep } from './describe_step';
 import { GenerateStep } from './generate_step';
@@ -15,7 +14,12 @@ export interface StepContext {
 	on_preview: () => void;
 }
 
-export interface StepEntry extends StepDef {
+// 步骤名：界面文案按语言取，步骤表只认这几个名字
+export type StepId = keyof Copy['step'];
+
+export interface StepEntry {
+	id: StepId;
+	icon: ComponentType;
 	// 中档及以下（没有旁边那条栏）把清单显示在这一步的末尾，作最后的确认
 	list_below?: boolean;
 	body: (ctx: StepContext) => ComponentChildren;
@@ -25,20 +29,17 @@ export interface StepEntry extends StepDef {
 export const STEPS: StepEntry[] = [
 	{
 		id: 'summary',
-		label: COPY.step.summary,
 		// 图标挑这一步「干什么」：摘要是一列条目，描述是落笔，生成是亮起来那一下
 		icon: ListIcon,
 		body: ({ data, patch }) => <SummaryStep data={data} patch={patch} />,
 	},
 	{
 		id: 'describe',
-		label: COPY.step.describe,
 		icon: PenLineIcon,
 		body: ({ data, patch }) => <DescribeStep data={data} patch={patch} />,
 	},
 	{
 		id: 'generate',
-		label: COPY.step.generate,
 		icon: SparklesIcon,
 		list_below: true,
 		body: ({ data, on_preview }) => <GenerateStep data={data} on_preview={on_preview} />,

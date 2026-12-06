@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useRef } from 'preact/hooks';
 
-import { COPY } from '../lib/copy';
+import { use_copy } from '../lib/locale';
 import { resolve_outro, type OutroBlock, type OutroMeta } from '../lib/outro';
 import type { CardData } from '../lib/types';
 import { BLOCK_HEADING, FOCUS_INSET, SUB_TEXT } from '../components/ui';
@@ -62,6 +62,7 @@ function OutroFooter({ footer }: { footer: string }) {
 
 // 结尾页：上标题、中主体、下署名；只排版不判断，内容由 resolve_outro 决定
 export function OutroPage({ data, on_exit }: { data: CardData; on_exit?: () => void }) {
+	const copy = use_copy();
 	const { title, meta, blocks, footer } = resolve_outro(data);
 	// 空的一栏不占位：宽档下剩下那栏靠自己的 flex-[1] 吃掉整个主体
 	const has_body = meta.length > 0 || blocks.length > 0;
@@ -74,7 +75,7 @@ export function OutroPage({ data, on_exit }: { data: CardData; on_exit?: () => v
 			class={`flex flex-1 cursor-pointer flex-col justify-center-safe ${FOCUS_INSET}`}
 			role={on_exit ? 'button' : undefined}
 			tabIndex={on_exit ? 0 : undefined}
-			aria-label={on_exit ? COPY.action.back_to_edit : undefined}
+			aria-label={on_exit ? copy.action.back_to_edit : undefined}
 			onPointerDown={(event) => {
 				pressed.current = { x: event.clientX, y: event.clientY };
 			}}

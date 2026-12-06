@@ -35,6 +35,7 @@ export function ChoiceInput({
 	long,
 	customizable = true,
 	placeholder,
+	copy,
 }: {
 	label: string;
 	options?: readonly ChoiceOption[];
@@ -45,6 +46,8 @@ export function ChoiceInput({
 	// 可自定义的选项多一颗「自定义」；默认允许
 	customizable?: boolean;
 	placeholder?: string;
+	// 自定义形态那几颗字的说法
+	copy: { custom: string; write_own: string; revert: string };
 }) {
 	// 空白选项只是编辑中的空行，不该变成一颗没有字的选项
 	const presets = options.filter((option) => option.value.trim() !== '');
@@ -92,9 +95,9 @@ export function ChoiceInput({
 			{show_custom ? (
 				<div ref={custom_box}>
 					{answer_box(
-						'自己写',
+						copy.write_own,
 						<IconButton
-							label="退回选项"
+							label={copy.revert}
 							on_click={() => {
 								return_focus.current = true;
 								on_change(revert_to);
@@ -151,7 +154,7 @@ export function ChoiceInput({
 							}}
 							class={`${CUSTOM} ${long ? 'w-full px-3 py-2' : 'px-3 py-1.5'}`}
 						>
-							自定义
+							{copy.custom}
 						</button>
 					)}
 				</div>

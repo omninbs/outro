@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 
-import { COPY } from '../lib/copy';
+import { use_copy } from '../lib/locale';
 import { FOOTER_QUESTION_ID, TITLE_QUESTION_ID } from '../lib/survey/fixed';
 import type { Answers, Survey } from '../lib/survey/types';
 import { ChoiceInput } from '../components/widgets/choice_input';
@@ -18,6 +18,7 @@ export function SurveyPage({
 	on_finish: (answers: Answers) => void;
 }) {
 	const [answers, set_answers] = useState<Answers>(() => ({ ...initial_answers }));
+	const copy = use_copy();
 
 	const answer = (question_id: string, value: string) =>
 		set_answers((prev) => ({ ...prev, [question_id]: value }));
@@ -25,41 +26,44 @@ export function SurveyPage({
 	return (
 		<div class="flex flex-col gap-6">
 			<PageHeader
-				title={survey.title || COPY.survey.untitled}
-				description={COPY.page.survey_view_description}
+				title={survey.title || copy.survey.untitled}
+				description={copy.page.survey_view_description}
 			/>
 
 			<Panel>
 				<ChoiceInput
-					label={COPY.field.title}
+					label={copy.field.title}
 					value={answers[TITLE_QUESTION_ID] ?? ''}
 					on_change={(value) => answer(TITLE_QUESTION_ID, value)}
-					placeholder={COPY.placeholder}
+					placeholder={copy.placeholder}
+					copy={copy.survey.choice}
 				/>
 
 				{survey.questions.map((question) => (
 					<ChoiceInput
 						key={question.id}
-						label={question.label || COPY.survey.placeholder.question}
+						label={question.label || copy.survey.placeholder.question}
 						long={question.into === 'block'}
 						options={(question.options ?? []).map((option) => ({ value: option, label: option }))}
 						value={answers[question.id] ?? ''}
 						on_change={(value) => answer(question.id, value)}
-						placeholder={COPY.placeholder}
+						placeholder={copy.placeholder}
+						copy={copy.survey.choice}
 					/>
 				))}
 
 				<ChoiceInput
-					label={COPY.field.footer_text}
+					label={copy.field.footer_text}
 					value={answers[FOOTER_QUESTION_ID] ?? ''}
 					on_change={(value) => answer(FOOTER_QUESTION_ID, value)}
-					placeholder={COPY.placeholder}
+					placeholder={copy.placeholder}
+					copy={copy.survey.choice}
 				/>
 			</Panel>
 
 			<ActionRow>
 				<Button variant="primary" on_click={() => on_finish(answers)}>
-					{COPY.action.finish}
+					{copy.action.finish}
 				</Button>
 			</ActionRow>
 		</div>

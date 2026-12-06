@@ -18,7 +18,7 @@ export function MetaEditor({
 	items: Row[];
 	on_change: (items: Row[]) => void;
 	create: () => Row;
-	copy: { label: string; value: string; empty: string; add: string };
+	copy: { label: string; value: string; empty: string; add: string; remove: string };
 }) {
 	// 改一条：用新值盖住那条，列表其余不动
 	const replace = (id: string, next: Partial<Row>) =>
@@ -37,6 +37,7 @@ export function MetaEditor({
 					value={item.value}
 					label_placeholder={copy.label}
 					value_placeholder={copy.value}
+					remove_label={copy.remove}
 					on_label_change={(label) => replace(item.id, { label })}
 					on_value_change={(value) => replace(item.id, { value })}
 					on_remove={() => remove(item.id)}

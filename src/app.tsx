@@ -7,7 +7,7 @@ import { SurveyPage } from './pages/survey_page';
 import { SurveysPage } from './pages/surveys_page';
 import { WizardShell } from './pages/wizard_shell';
 import { Button, ActionRow, RISE } from './components/ui';
-import { COPY } from './lib/copy';
+import { use_copy } from './lib/locale';
 import { use_keyboard_modality } from './lib/keyboard_modality';
 import { use_router } from './lib/router';
 import { use_card } from './lib/store';
@@ -55,7 +55,10 @@ export function App() {
 function WizardView({ step }: { step: StepEntry }) {
 	const { navigate } = use_router();
 	const { data, patch } = use_card();
+	const copy = use_copy();
 	const index = STEPS.indexOf(step);
+	// 步骤名跟着界面语言走，步骤表说的只是它叫哪一步
+	const steps = STEPS.map((entry) => ({ ...entry, label: copy.step[entry.id] }));
 	const ctx: StepContext = {
 		data,
 		patch,
@@ -63,9 +66,9 @@ function WizardView({ step }: { step: StepEntry }) {
 	};
 
 	return (
-		<PageShell footer={["back", "manage", "delete"]}>
+		<PageShell footer={["back", "manage", "delete", "lang"]}>
 			<WizardShell
-				steps={STEPS}
+				steps={steps}
 				current={index}
 				on_select={(at) => navigate(step_route(STEPS[at].id))}
 				side_list={<FilledList data={data} />}
@@ -89,18 +92,20 @@ function WizardView({ step }: { step: StepEntry }) {
 // 向导底部那排动作：第一步只回主页，中间加「上一步」，最后一步没有「下一步」
 function WizardNav({ index }: { index: number }) {
 	const { navigate } = use_router();
+	const copy = use_copy();
+
 	return (
 		<ActionRow>
 			{index === 0 ? (
-				<Button on_click={() => navigate(null)}>{COPY.action.back_home}</Button>
+				<Button on_click={() => navigate(null)}>{copy.action.back_home}</Button>
 			) : (
 				<Button on_click={() => navigate(step_route(STEPS[index - 1].id))}>
-					{COPY.action.prev}
+					{copy.action.prev}
 				</Button>
 			)}
 			{index < STEPS.length - 1 && (
 				<Button variant="primary" on_click={() => navigate(step_route(STEPS[index + 1].id))}>
-					{COPY.action.next}
+					{copy.action.next}
 				</Button>
 			)}
 		</ActionRow>
@@ -117,7 +122,7 @@ function SurveyView({ survey }: { survey: Survey }) {
 	};
 
 	return (
-		<PageShell width="standard" footer={["back", "manage", "delete"]}>
+		<PageShell width="standard" footer={["back", "manage", "delete", "lang"]}>
 			<SurveyPage
 				key={survey.id}
 				survey={survey}
@@ -142,7 +147,7 @@ function OutroView() {
 // 问卷目录页：问卷清单，新建、编辑、删除都在这里
 function SurveysView() {
 	return (
-		<PageShell width="standard" footer={["back", "contribute", "delete"]}>
+		<PageShell width="standard" footer={["back", "contribute", "delete", "lang"]}>
 			<SurveysPage />
 		</PageShell>
 	);
@@ -151,7 +156,7 @@ function SurveysView() {
 // 新建问卷：保存前只在编辑器里起草，不进入目录
 function NewSurveyView() {
 	return (
-		<PageShell width="standard" footer={["back", "manage", "delete"]}>
+		<PageShell width="standard" footer={["back", "manage", "delete", "lang"]}>
 			<NewSurveyEditorPage />
 		</PageShell>
 	);
@@ -160,7 +165,7 @@ function NewSurveyView() {
 // 问卷编辑页：改动留在草稿里，保存后写回目录
 function SurveyEditorView({ survey }: { survey: Survey }) {
 	return (
-		<PageShell width="standard" footer={["back", "manage", "delete"]}>
+		<PageShell width="standard" footer={["back", "manage", "delete", "lang"]}>
 			<SurveyEditorPage key={survey.id} survey={survey} />
 		</PageShell>
 	);
@@ -169,7 +174,7 @@ function SurveyEditorView({ survey }: { survey: Survey }) {
 // 主页：认不出名字的落点
 function HomeView() {
 	return (
-		<PageShell width="standard" footer={["manage", "source", "delete"]}>
+		<PageShell width="standard" footer={["manage", "source", "delete", "lang"]}>
 			<HomePage />
 		</PageShell>
 	);

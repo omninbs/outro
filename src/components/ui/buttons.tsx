@@ -45,11 +45,14 @@ export function Button({
 export function ConfirmButton({
 	children,
 	confirm_label,
+	confirm_hint,
 	on_confirm,
 	timeout_ms = 3000,
 }: {
 	children: ComponentChildren;
 	confirm_label: ComponentChildren;
+	// 确认态里替屏幕阅读器说清还要再按一下
+	confirm_hint: string;
 	on_confirm: () => void;
 	// 确认态的窗口：失焦与超时都退回
 	timeout_ms?: number;
@@ -64,7 +67,7 @@ export function ConfirmButton({
 		>
 			{confirming ? confirm_label : children}
 			<span role="status" class="sr-only">
-				{confirming ? '再点一下确认' : ''}
+				{confirming ? confirm_hint : ''}
 			</span>
 		</Button>
 	);

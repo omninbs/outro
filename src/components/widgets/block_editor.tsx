@@ -22,7 +22,7 @@ export function BlockEditor({
 	blocks: Block[];
 	on_change: (blocks: Block[]) => void;
 	create: () => Block;
-	copy: { label: string; text: string; empty: string; add: string };
+	copy: { label: string; text: string; empty: string; add: string; remove: string };
 }) {
 	// 改一块：用新值盖住那块，列表其余不动
 	const replace = (id: string, next: Partial<Block>) =>
@@ -44,7 +44,7 @@ export function BlockEditor({
 							class={`min-w-0 flex-1 font-medium text-ctp-mauve ${BARE_INPUT}`}
 							onInput={(e) => replace(block.id, { label: e.currentTarget.value })}
 						/>
-						<IconButton label="删除" on_click={() => remove(block.id)} />
+						<IconButton label={copy.remove} on_click={() => remove(block.id)} />
 					</div>
 					<BareTextArea
 						value={block.text}

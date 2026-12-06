@@ -1,9 +1,8 @@
-import { COPY } from './copy';
 import { frame_of } from './frame';
 
 // 保存图片：把页面上排好的那一份装进 SVG，让浏览器按同一套条件当场画到画布上。
 
-// 存图中的一份：排版视口、画布长宽比、文件名后缀，以及给按钮看的那句话
+// 存图中的一份：排版视口、画布长宽比、文件名后缀，以及它叫哪一档
 export interface OutputPreset {
 	// 排版时用的视口宽度：窄 / 中 / 宽各取一个能把档位定死的数
 	viewport: number;
@@ -11,15 +10,15 @@ export interface OutputPreset {
 	aspect: number;
 	// 文件名后缀：同一份内容存三档，得从文件名上分得出
 	suffix: string;
-	// 按钮上的那两个字：一行三颗并排，认的是「哪一档」
-	label: string;
+	// 这一档的名字：按钮上的那两个字按语言取，这里只说它是哪一档
+	name: 'portrait' | 'square' | 'landscape';
 }
 
 // 三档成品：视口宽写像素，横版踩在宽档线以上才分栏，另两档共用单栏版面。
 export const OUTPUTS: OutputPreset[] = [
-	{ viewport: 456, aspect: 2 / 3, suffix: '2x3', label: COPY.output.portrait },
-	{ viewport: 640, aspect: 1, suffix: '1x1', label: COPY.output.square },
-	{ viewport: 1148, aspect: 3 / 2, suffix: '3x2', label: COPY.output.landscape },
+	{ viewport: 456, aspect: 2 / 3, suffix: '2x3', name: 'portrait' },
+	{ viewport: 640, aspect: 1, suffix: '1x1', name: 'square' },
+	{ viewport: 1148, aspect: 3 / 2, suffix: '3x2', name: 'landscape' },
 ];
 
 // 光栅化的倍率：连 SVG 与画布一起放大，viewBox 不动，版面不变、画得更细。
@@ -28,9 +27,9 @@ const SCALE = 2;
 // 画布边长上限（按放大后的画布算）：浏览器画布有上限，按长边收到这个数
 const LIMIT = 2160;
 
-// 文件名拿标题当名字：存下来的图多半是照标题认的；标题空着就叫「结尾页」
+// 文件名拿标题当名字：存下来的图多半是照标题认的；标题空着就叫 outro
 const file_name = (title: string, suffix: string) =>
-	`${title.trim().replace(/[\\/:*?"<>|]/g, '').slice(0, 60) || '结尾页'}-${suffix}.png`;
+	`${title.trim().replace(/[\\/:*?"<>|]/g, '').slice(0, 60) || 'outro'}-${suffix}.png`;
 
 // 拍 preset 那一档：视口取卡片的尺寸，外壳按设计宽摆好再左移居中留下的那一段，不用裁。
 export async function save_image(card: HTMLElement, preset: OutputPreset, title: string) {

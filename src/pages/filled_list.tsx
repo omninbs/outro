@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 
-import { COPY } from '../lib/copy';
+import { use_copy } from '../lib/locale';
 import { resolve_outro } from '../lib/outro';
 import type { CardData } from '../lib/types';
 import { BLOCK_HEADING, CARD_HEADING, Panel, SUB_TEXT, EmptyHint } from '../components/ui';
@@ -30,25 +30,26 @@ function Row({ label, value }: { label: string; value: string }) {
 
 // 清单：按填写步骤分三组，内容取自最终页（resolve_outro）；哪组空着就放虚线提示
 export function FilledList({ data }: { data: CardData }) {
+	const copy = use_copy();
 	const { title, meta, blocks, footer } = resolve_outro(data);
 
 	return (
-		<Panel title={COPY.section.list}>
+		<Panel title={copy.section.list}>
 			<div class="flex flex-col gap-5">
-				<Group text={COPY.step.summary} count={(title ? 1 : 0) + meta.length}>
+				<Group text={copy.step.summary} count={(title ? 1 : 0) + meta.length}>
 					{title || meta.length ? (
 						<dl class="flex flex-col gap-1.5 narrow:gap-2 narrow:px-inset">
-							{title && <Row label={COPY.field.title} value={title} />}
+							{title && <Row label={copy.field.title} value={title} />}
 							{meta.map((item) => (
 								<Row key={item.id} label={item.label} value={item.value} />
 							))}
 						</dl>
 					) : (
-						<EmptyHint>{COPY.empty}</EmptyHint>
+						<EmptyHint>{copy.empty}</EmptyHint>
 					)}
 				</Group>
 
-				<Group text={COPY.step.describe} count={blocks.length}>
+				<Group text={copy.step.describe} count={blocks.length}>
 					{blocks.length ? (
 						<div class="flex flex-col gap-3 narrow:px-inset">
 							{blocks.map((block) => (
@@ -63,15 +64,15 @@ export function FilledList({ data }: { data: CardData }) {
 							))}
 						</div>
 					) : (
-						<EmptyHint>{COPY.empty}</EmptyHint>
+						<EmptyHint>{copy.empty}</EmptyHint>
 					)}
 				</Group>
 
-				<Group text={COPY.section.footer} count={footer ? 1 : 0}>
+				<Group text={copy.section.footer} count={footer ? 1 : 0}>
 					{footer ? (
 						<p class={`break-words narrow:px-inset ${SUB_TEXT}`}>{footer}</p>
 					) : (
-						<EmptyHint>{COPY.empty}</EmptyHint>
+						<EmptyHint>{copy.empty}</EmptyHint>
 					)}
 				</Group>
 			</div>
