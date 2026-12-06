@@ -1,4 +1,4 @@
-import { LOCALE_NAMES, type Copy, type Locale } from '../lib/copy';
+import type { Copy, Locale } from '../lib/copy';
 import { FOOTER_MIN_HEIGHT, footer_container, type PageWidth } from '../lib/layout';
 import { clear_locale, other_locale, use_copy, use_locale } from '../lib/locale';
 import { clear_card } from '../lib/persist';
@@ -43,7 +43,7 @@ function footer_lines(
 			confirm_hint: copy.action.confirming,
 			on_click: delete_data,
 		},
-		lang: { text: LOCALE_NAMES[other], on_click: () => set_locale(other) },
+		lang: { text: copy.switch_to[other], on_click: () => set_locale(other) },
 	};
 }
 

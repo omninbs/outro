@@ -103,6 +103,12 @@ const ZH = {
 		landscape: '横版',
 	},
 
+	// 切换语言那一行：说的是「切到哪一种」，按当前界面语言写
+	switch_to: {
+		'zh-CN': '切换至中文',
+		en: '切换至英文',
+	},
+
 	// 问卷目录：内置与自定义共用这套词
 	survey: {
 		untitled: '未命名问卷视图',
@@ -236,6 +242,11 @@ const EN: Copy = {
 		landscape: 'Landscape',
 	},
 
+	switch_to: {
+		'zh-CN': 'Switch to Chinese',
+		en: 'Switch to English',
+	},
+
 	survey: {
 		untitled: 'Untitled survey view',
 		placeholder: {
@@ -272,6 +283,3 @@ const EN: Copy = {
 
 // 语言表：界面文案按当前语言从这儿取
 export const COPY: Record<Locale, Copy> = { 'zh-CN': ZH, en: EN };
-
-// 切换语言那一行写的是另一种语言自己的名字，不随界面语言变
-export const LOCALE_NAMES: Record<Locale, string> = { 'zh-CN': '中文', en: 'English' };
