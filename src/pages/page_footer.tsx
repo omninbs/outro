@@ -52,6 +52,11 @@ export function PageFooter({ width, lines }: { width: PageWidth; lines: readonly
 	const copy = use_copy();
 	const { locale, set_locale } = use_locale();
 	const rows = footer_lines(copy, locale, set_locale);
+	// 行序归页面，但危险行永远在最下方：这条不变量归页脚
+	const ordered = [
+		...lines.filter((line) => line !== 'delete'),
+		...lines.filter((line) => line === 'delete'),
+	];
 
 	return (
 		<footer class="mt-auto border-t border-ctp-surface0 bg-ctp-mantle">
@@ -64,7 +69,7 @@ export function PageFooter({ width, lines }: { width: PageWidth; lines: readonly
 				</div>
 
 				<nav class="wide:flex-[5]">
-					<LinkList items={lines.map((line) => rows[line])} />
+					<LinkList items={ordered.map((line) => rows[line])} />
 				</nav>
 			</div>
 		</footer>
